@@ -183,6 +183,22 @@ public class AuthService {
         userRepository.save(user);
     }
 
+    /**
+     * Authenticate user with phone and password (for REST API)
+     */
+    public User authenticate(String phone, String password) {
+        try {
+            Authentication auth = authManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(phone, password)
+            );
+
+            CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
+            return userDetails.getUser();
+        } catch (BadCredentialsException e) {
+            return null; // Invalid credentials
+        }
+    }
+
     public boolean PhoneResetPasswordHandle(String phone, Model model) {
         User user = userRepository.findByPhone(phone).orElse(null);
         if (user == null) {
